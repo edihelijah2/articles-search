@@ -1,0 +1,80 @@
+services:
+  # 1. The Vector Database
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: articles-chromadb
+    networks:
+      - articles-network
+    volumes:
+      - chroma-data:/chroma/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. The LLM Engine (Ollama)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: articles-ollama
+    networks:
+      - articles-network
+    env_file:
+      - .env
+    ports:
+      - "11435:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+      - ./start-ollama.sh:/start-ollama.sh:ro
+    entrypoint: sh /start-ollama.sh
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    # Uncomment below for NVIDIA GPU support (Linux only)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # 3. FastAPI Service
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    container_name: articles-api
+    networks:
+      - articles-network
+    env_file:
+      - .env
+    ports:
+      - "8181:8001"
+    depends_on:
+      chromadb:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/docs"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  articles-network:
+    driver: bridge
+    name: articles-network
+
+volumes:
+  chroma-data:
+    driver: local
+  ollama-data:
+    driver: local

@@ -1,0 +1,38 @@
+# AI Agent Ignore File
+# This file tells AI agents which files/folders to ignore during analysis and code generation
+
+# Dump folder - do not analyze
+dump/
+dumps/
+
+# Cache and temporary files
+__pycache__/
+*.pyc
+.cache/
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Environment files
+.venv/
+venv/
+.env
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local data
+my_local_data/
+chroma_data/
+ollama_data/

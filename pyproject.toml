@@ -1,0 +1,21 @@
+[project]
+name = "articles-search"
+version = "0.1.0"
+description = "A Python application for searching articles"
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb>=0.4.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "requests>=2.32.0",
+    "python-dotenv>=1.0.0",
+    "langchain-text-splitters>=0.3.0",
+    "sentence-transformers>=3.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["main.py", "api.py", "config.py"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
